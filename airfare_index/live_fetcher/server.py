@@ -786,6 +786,9 @@ class FlightAPIHandler(http.server.SimpleHTTPRequestHandler):
 
         # API: Set / Update Gemini API Key and Model dynamically
         if parsed.path == "/api/v1/ai/config":
+            if os.environ.get("RENDER"):
+                self.send_error(403, "Configuration disabled on public hosting")
+                return
             content_length = int(self.headers.get("Content-Length", 0))
             post_data = self.rfile.read(content_length).decode("utf-8")
             try:
